@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/mobile-schema.json",
+  "identifier": "default",
+  "description": "HueHaze local application window",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

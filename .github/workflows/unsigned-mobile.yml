@@ -1,0 +1,117 @@
+name: Unsigned mobile packages
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Platform to build
+        type: choice
+        default: both
+        options:
+          - both
+          - android
+          - ios
+permissions:
+  contents: read
+jobs:
+  android:
+    if: inputs.platform != 'ios'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - name: Install Android SDK
+        run: |
+          sdkmanager --install 'platforms;android-37.0' 'build-tools;37.0.0' 'ndk;29.0.14206865'
+          echo "NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
+          echo "ANDROID_API_LEVEL=26" >> "$GITHUB_ENV"
+      - run: npm ci
+      - run: npm run tauri -- android init --ci --skip-targets-install
+      - run: python3 scripts/configure-android.py
+      - run: npm run tauri -- android build --ci --apk --target aarch64
+      - name: Verify unsigned release APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t apks < <(find src-tauri/gen/android -path '*/outputs/apk/*' -name '*-unsigned.apk')
+          test "${#apks[@]}" -eq 1
+          apk="${apks[0]}"
+          unzip -tq "$apk"
+          unzip -Z1 "$apk" | grep -Fx 'lib/arm64-v8a/librustysync_lib.so'
+          tools="$ANDROID_HOME/build-tools/37.0.0"
+          "$tools/aapt" dump badging "$apk" | grep -F "package: name='com.huehaze.app'"
+          "$tools/zipalign" -c 4 "$apk"
+          if "$tools/apksigner" verify "$apk"; then
+            echo 'Unexpected signed APK' >&2; exit 1
+          fi
+          mkdir -p dist
+          cp "$apk" dist/RustySync-android-arm64-unsigned.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RustySync-android-unsigned
+          path: dist/RustySync-android-arm64-unsigned.apk
+          if-no-files-found: error
+          retention-days: 7
+  ios:
+    if: inputs.platform != 'android'
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+      - name: Install XcodeGen
+        run: command -v xcodegen || brew install xcodegen
+      - run: npm ci
+      - run: npm run tauri -- ios init --ci --skip-targets-install
+      - run: python3 scripts/configure-ios.py
+      - run: npm run tauri -- ios build --ci --target aarch64 --no-sign
+      - name: Verify unsigned device IPA
+        shell: bash
+        run: |
+          set -euo pipefail
+          ipa="$(find src-tauri/gen/apple -name '*.ipa' -print)"
+          test -n "$ipa"
+          test -f "$ipa"
+          unzip -tq "$ipa"
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          unzip -q "$ipa" -d "$tmp"
+          apps=("$tmp"/Payload/*.app)
+          test "${#apps[@]}" -eq 1
+          app="${apps[0]}"
+          test -d "$app"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist" | grep -Fx com.huehaze.app
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleSupportedPlatforms:0' "$app/Info.plist" | grep -Fx iPhoneOS
+          /usr/libexec/PlistBuddy -c 'Print :NSBluetoothAlwaysUsageDescription' "$app/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :NSLocalNetworkUsageDescription' "$app/Info.plist"
+          executable="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")"
+          lipo -archs "$app/$executable" | grep -Fx arm64
+          test ! -e "$app/_CodeSignature/CodeResources"
+          test ! -e "$app/embedded.mobileprovision"
+          if codesign -dv "$app" 2>/dev/null; then
+            echo 'Unexpected signed IPA' >&2; exit 1
+          fi
+          mkdir -p dist
+          cp "$ipa" dist/RustySync-ios-arm64-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RustySync-ios-unsigned
+          path: dist/RustySync-ios-arm64-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 7

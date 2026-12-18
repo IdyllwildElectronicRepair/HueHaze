@@ -1,0 +1,18 @@
+target/
+node_modules/
+src-tauri/gen/
+.DS_Store
+*.jks
+*.keystore
+.env
+
+dist/
+*.mobileprovision
+*.p12
+*.pfx
+
+__pycache__/
+*.py[cod]
+
+# Local build notes for this Mac; kept out of Git on purpose.
+HANDOFF.md

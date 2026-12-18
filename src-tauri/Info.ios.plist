@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>NSBluetoothAlwaysUsageDescription</key>
+  <string>Find and control your Bluetooth LED lights.</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Listen to music in the room so your lights change color on the beat. Nothing is recorded.</string>
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>Find and control your Wi-Fi LED lights, and share control with another phone, on your local network.</string>
+</dict>
+</plist>

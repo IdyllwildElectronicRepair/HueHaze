@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e0c17">
+  <title>HueHaze</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="patterns.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to controls</a>
+  <header class="top">
+    <div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 20.5 7.4v9.2L12 21.5l-8.5-4.9V7.4Z"/><path d="M8 12c1.3-2.7 2.7-2.7 4 0s2.7 2.7 4 0"/></svg></span><div><strong>HueHaze</strong></div></div>
+    <div class="local"><span class="dot" aria-hidden="true"></span><span id="mode-label">Local control</span></div>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy"><h1 id="hero-title">Sync your<br>lights.</h1><p id="summary">Select your lights to get started.</p></div>
+      <div class="light-art" aria-hidden="true"><div class="strip"></div><div class="hex-grid"><i></i><i></i><i></i><i></i><i></i></div></div>
+    </section>
+    <nav class="tabs" aria-label="Control menu" data-view="lights">
+      <button id="lights-tab" class="tab" aria-pressed="true" aria-controls="lights">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 4h4M8 14a6 6 0 1 1 8 0l-1 2H9z"/></svg> Lights
+      </button>
+      <button id="effects-tab" class="tab" aria-pressed="false" aria-controls="effects">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2zm6 15v5m-2.5-2.5h5"/></svg> Effects
+      </button>
+      <button id="ask-tab" class="tab" aria-pressed="false" aria-controls="ask">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h3v3l4-3h9a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2ZM7 11h10"/></svg> Ask
+      </button>
+      <button id="setup-tab" class="tab" aria-pressed="false" aria-controls="setup">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M8 4v6m8 4v6"/></svg> Setup
+      </button>
+      <button id="settings-tab" class="tab" aria-pressed="false" aria-controls="settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8m4 0h4M4 12h3m4 0h9M4 18h11m4 0h1M12 3v6M7 9v6m8 0v6"/></svg><span>Settings</span>
+      </button>
+    </nav>
+    <div id="status" class="status" role="status" aria-live="polite">Ready.</div>
+    <div class="workbench">
+      <section class="pane" id="lights" aria-labelledby="lights-title">
+        <section class="panel device-panel" aria-labelledby="lights-title">
+          <div class="heading"><div><h2 id="lights-title">Your lights</h2><p>Choose the lights you want to control together.</p></div><span id="selected-count" class="count">0 selected</span></div>
+          <div id="devices" class="devices"></div>
+          <button id="open-setup" class="secondary full">Find or add lights</button>
+        </section>
+        <section class="panel" aria-labelledby="color-title">
+          <div class="heading"><div><h2 id="color-title">Quick color</h2><p>Apply a single color to every selected light.</p></div></div>
+          <div class="swatches" id="swatches" aria-label="Color presets">
+            <button data-color="#66e0ff" style="--swatch:#66e0ff" aria-label="Ice blue" aria-pressed="false"></button>
+            <button data-color="#ad8dff" style="--swatch:#ad8dff" aria-label="Lavender" aria-pressed="false"></button>
+            <button data-color="#ff8dc7" style="--swatch:#ff8dc7" aria-label="Pink" aria-pressed="false"></button>
+            <button data-color="#fdb45b" style="--swatch:#fdb45b" aria-label="Amber" aria-pressed="false"></button>
+            <button data-color="#64e3ad" style="--swatch:#64e3ad" aria-label="Mint" aria-pressed="false"></button>
+          </div>
+          <label class="color-field" for="quick-color"><span>Custom color <output id="hex-value">#AD8DFF</output></span><input type="color" id="quick-color" value="#ad8dff"></label>
+          <label for="brightness" class="range-label">Brightness <output id="brightness-value">70%</output></label>
+          <input type="range" id="brightness" min="1" max="100" value="70">
+          <div class="actions"><button id="apply" class="primary">Apply color</button><button id="off" class="secondary">Power off</button></div>
+        </section>
+      </section>
+      <section class="pane" id="effects" aria-labelledby="effects-title" hidden>
+        <div class="heading"><div><h2 id="effects-title">Effect studio</h2><p>Make a pattern or edit a color timeline.</p></div></div>
+        <section class="panel maker stack" aria-labelledby="maker-title">
+          <div class="heading"><div><h2 id="maker-title">Pattern maker</h2></div></div>
+          <label for="pattern-kind">Pattern</label><select id="pattern-kind"></select>
+          <div class="param" data-for="vibe tempo"><label for="pattern-palette">Palette</label><select id="pattern-palette" class="palette-select"></select></div>
+          <div class="param" data-for="breathe strobe candle"><label class="color-field" for="pattern-color"><span>Color <output id="pattern-color-value">#FF9A3D</output></span><input type="color" id="pattern-color" value="#ff9a3d"></label></div>
+          <div class="param" data-for="vibe rainbow breathe strobe candle"><label for="pattern-step" class="range-label">Step length <output id="pattern-step-value">2.0 s</output></label><input type="range" id="pattern-step" min="0.2" max="10" step="0.1" value="2"></div>
+          <div class="param" data-for="tempo"><label for="pattern-bpm">Tempo (BPM)</label><div class="inline"><input id="pattern-bpm" type="number" inputmode="numeric" min="40" max="240" value="120"><button id="tap-tempo" type="button" class="secondary">Tap tempo</button></div></div>
+          <div class="param" data-for="sunrise"><label for="pattern-minutes" class="range-label">Length <output id="pattern-minutes-value">10 min</output></label><input type="range" id="pattern-minutes" min="1" max="30" value="10"></div>
+          <button id="make-pattern" class="primary full">Create pattern</button>
+        </section>
+        <div class="panel studio">
+          <label for="effect-name">Effect name</label><input id="effect-name" value="Aurora" maxlength="40">
+          <div id="timeline-preview" class="timeline-preview" aria-hidden="true"></div>
+          <div class="timeline-meta"><span>Color timeline</span><span id="total">6.0 s</span></div>
+          <div id="frames" class="frames"></div>
+          <button id="add-frame" class="secondary full"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add keyframe</button>
+          <label class="loop"><input id="loop" type="checkbox" checked><span>Loop continuously</span></label>
+          <label for="effect-brightness" class="range-label">Effect brightness <output id="effect-brightness-value">70%</output></label>
+          <input type="range" id="effect-brightness" min="1" max="100" value="70">
+          <div class="actions"><button id="play" class="primary">Play effect</button><button id="save" class="secondary">Save</button></div>
+          <button id="stop" class="stop full" disabled>Stop playback</button>
+          <p class="hint">Playback runs in the foreground. Timing is best-effort across Wi-Fi and Bluetooth.</p>
+        </div>
+        <section class="panel stack" aria-labelledby="music-title">
+          <div class="heading"><div><h2 id="music-title">Music sync</h2><p>Lights change color on the beat of music playing in the room.</p></div></div>
+          <label for="music-palette">Palette</label><select id="music-palette" class="palette-select"></select>
+          <label for="music-sensitivity" class="range-label">Beat sensitivity <output id="music-sensitivity-value">6</output></label>
+          <input type="range" id="music-sensitivity" min="1" max="10" value="6">
+          <div class="meter" aria-hidden="true"><span id="music-level"></span></div>
+          <button id="music-toggle" class="primary full">Start music sync</button>
+          <p class="hint" id="music-hint">Uses this phone’s microphone. Sound is analyzed on the phone and never recorded or sent. Brightness follows the effect brightness above.</p>
+        </section>
+        <section class="panel" aria-labelledby="weather-title">
+          <div class="heading"><div><h2 id="weather-title">Weather vibe</h2><p>Make a pattern from the local weather.</p></div></div>
+          <form id="weather-form">
+            <label for="weather-place">Town or city</label><input id="weather-place" placeholder="Denver" autocomplete="address-level2" maxlength="80" required>
+            <button class="primary" type="submit">Use current weather</button>
+          </form>
+          <p class="hint">Open-Meteo receives the town you enter and its coordinates. HueHaze does not read the phone’s GPS location.</p>
+        </section>
+        <section class="panel preset-panel" aria-labelledby="saved-title"><div class="heading"><div><h2 id="saved-title">Saved effects</h2><p id="saved-note">Your effects stay on this device.</p></div></div><div id="saved" class="saved"></div></section>
+      </section>
+      <section class="pane" id="ask" aria-labelledby="ask-title" hidden>
+        <section class="panel ask-panel" aria-labelledby="ask-title">
+          <div class="heading"><div><h2 id="ask-title">Ask HuzeAI</h2><p>Ask for a color, a scene, or a light command.</p></div></div>
+          <form id="ask-form">
+            <label for="ask-prompt">Lighting prompt</label>
+            <div class="prompt-bar">
+              <input id="ask-prompt" placeholder="Slow violet fades" autocomplete="off" required>
+              <button id="ask-send" class="primary" type="submit" aria-label="Send prompt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></button>
+            </div>
+          </form>
+          <div id="ask-ideas" class="prompt-chips" aria-label="Prompt ideas">
+            <button class="secondary" type="button">Aurora</button>
+            <button class="secondary" type="button">Cozy hearth</button>
+            <button class="secondary" type="button">Cyberpunk rain</button>
+            <button class="secondary" type="button">Ocean calm</button>
+          </div>
+          <p class="hint"><span id="ask-privacy">Prompts go to your Ollama server over the private network.</span><button id="open-ai-settings" class="secondary" type="button">HuzeAI settings</button></p>
+          <div id="ask-recent" class="setup-card" hidden>
+            <h3>Recent prompts</h3>
+            <div id="ask-history" class="prompt-chips"></div>
+          </div>
+        </section>
+      </section>
+      <section class="pane" id="setup" aria-labelledby="setup-title" hidden>
+        <section class="panel" aria-labelledby="setup-title">
+          <div class="heading"><div><h2 id="setup-title">Add lights by IP</h2><p>Use the light’s IPv4 address from your router. This is how to add a Govee light on iPhone.</p></div></div>
+          <p class="hint">For each Govee light, turn on LAN Control in Govee Home and connect the light and phone to the same Wi-Fi. HueHaze reaches Govee over Wi-Fi only.</p>
+          <details class="manual" open><summary>Add by IP address <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <form id="manual-form">
+              <label for="brand">Light type</label><select id="brand"><option value="govee">Govee (LAN)</option><option value="wled">WLED</option></select>
+              <label for="ip">Private IPv4 address</label><input id="ip" inputmode="decimal" placeholder="192.168.1.42" required>
+              <button class="primary" type="submit">Add light</button>
+            </form>
+          </details>
+        </section>
+        <section class="panel connection-panel" aria-labelledby="scan-title">
+          <div class="heading"><div><h2 id="scan-title">Scan for lights</h2><p>Find Govee over Wi-Fi or BanLanX over Bluetooth.</p></div></div>
+          <section class="setup-card" aria-labelledby="wifi-title">
+            <div class="heading"><div><h3 id="wifi-title">Govee Wi-Fi</h3><p>Allow Local Network access when your phone asks.</p></div></div>
+            <button id="scan-wifi" class="secondary full"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><path d="M12 19.5h.01"/></svg> Scan Wi-Fi</button>
+            <p class="hint">On iPhone, Wi-Fi discovery needs multicast permission in the signed app. Use the light’s local IP when discovery is unavailable.</p>
+          </section>
+          <section class="setup-card" aria-labelledby="ble-title">
+            <div class="heading"><div><h3 id="ble-title">BanLanX Bluetooth</h3><p>Set SP668E to a static color at low brightness, then close BanLanX before scanning.</p></div></div>
+            <button id="scan-ble" class="secondary full"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg> Scan BLE</button>
+          </section>
+        </section>
+        <section class="panel share-panel" aria-labelledby="share-title">
+          <div class="heading"><div><h2 id="share-title">Share control</h2><p>Control the same lights from two phones over the shop Wi-Fi.</p></div><span id="share-state" class="count" hidden></span></div>
+          <section aria-labelledby="hub-title">
+            <h3 id="hub-title">Be the hub</h3>
+            <p class="hint">This phone stays connected to the lights and runs every command. Keep HueHaze open on it. On iPhone, allow Local Network access (Settings › Privacy &amp; Security › Local Network).</p>
+            <dl id="hub-details" class="pairing" hidden>
+              <div><dt>Hub address</dt><dd id="hub-address">—</dd></div>
+              <div><dt>Pairing code</dt><dd id="hub-code">—</dd></div>
+            </dl>
+            <div class="actions"><button id="hub-toggle" class="primary">Share this phone</button><button id="hub-new-code" class="secondary">New code</button></div>
+          </section>
+          <section class="setup-card" aria-labelledby="join-title">
+            <h3 id="join-title">Join a hub</h3>
+            <p class="hint">Enter the hub’s address and code once. HueHaze remembers them on this phone.</p>
+            <form id="join-form">
+              <label for="hub-ip">Hub address</label><input id="hub-ip" inputmode="decimal" placeholder="192.168.1.20" autocomplete="off" required>
+              <label for="hub-code-input">Pairing code</label><input id="hub-code-input" placeholder="K7QM-4XPA" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="9" required>
+              <button class="primary" type="submit">Join hub</button>
+            </form>
+            <div id="joined" class="joined" hidden><p>Joined <strong id="joined-host"></strong>. Commands from this phone run on the hub.</p><button id="leave-hub" class="secondary full">Leave hub</button></div>
+          </section>
+        </section>
+        <section class="panel diagnostics" aria-labelledby="diagnostics-title">
+          <div class="heading"><div><h2 id="diagnostics-title">Connection check</h2><p>Check your selected Govee and Bluetooth lights without changing their color or power.</p></div></div>
+          <button id="diagnose" class="secondary full">Check selected lights</button>
+          <ul id="check-results" class="check-results" aria-label="Connection results"></ul>
+        </section>
+      </section>
+      <section class="pane" id="settings" aria-labelledby="settings-title" hidden>
+        <section class="panel stack" aria-labelledby="settings-title">
+          <div class="heading"><div><h2 id="settings-title">HuzeAI</h2></div></div>
+          <label for="ai-engine">Run Gemma</label>
+          <select id="ai-engine"><option value="lan">On the Ollama server</option><option value="local">On this phone</option></select>
+          <form id="ai-form">
+            <label for="ai-server">Ollama server address</label>
+            <input id="ai-server" placeholder="192.168.1.30" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="21" aria-describedby="ai-server-hint">
+            <p id="ai-server-hint" class="hint">Use a local IPv4 address, with an optional port.</p>
+            <label for="ai-model">Model</label>
+            <input id="ai-model" value="gemma4:e4b" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80">
+            <button id="ai-test" class="secondary" type="submit">Test connection</button>
+          </form>
+          <section class="setup-card stack" aria-labelledby="offline-model-title">
+            <h3 id="offline-model-title">Offline model</h3>
+            <p class="hint" id="model-status">Download Gemma 4 E4B to use Ask without the server.</p>
+            <progress id="model-progress" max="100" value="0" aria-label="Gemma download progress" hidden></progress>
+            <button id="model-download" class="secondary" type="button">Download Gemma (4.6 GB)</button>
+            <button id="model-remove" class="stop" type="button" hidden>Remove Gemma</button>
+          </section>
+        </section>
+        <section class="panel stack" aria-labelledby="preferences-title">
+          <div class="heading"><div><h2 id="preferences-title">App preferences</h2><p>HueHaze <span id="app-version">1.3.0</span></p></div></div>
+          <label for="default-brightness" class="range-label">Default brightness <output id="default-brightness-value">70%</output></label>
+          <input type="range" id="default-brightness" min="1" max="100" value="70">
+          <p class="hint">Applies to Quick color and the starting timeline, including after reopening the app.</p>
+          <button id="clear-data" class="stop full" type="button">Clear saved data</button>
+          <p class="hint">Removes presets, pairing, and preferences stored on this phone.</p>
+        </section>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
